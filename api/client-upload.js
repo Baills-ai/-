@@ -14,7 +14,7 @@ export default async function handler(req,res){
         if(typeof pathname!=="string"||!pathname.startsWith("videos/"))throw new Error("保存先が不正です");
         return {
           allowedContentTypes:["video/mp4","video/webm","video/quicktime"],
-          maximumSizeInBytes:5*1024*1024*1024,
+          maximumSizeInBytes:5*1024*1024*1024,\n          access:"public",
           addRandomSuffix:true
         };
       }
