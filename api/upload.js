@@ -1,0 +1,6 @@
+import Busboy from "busboy";
+import { put } from "@vercel/blob";
+import { isAdmin, method } from "./_auth.js";
+export const config={api:{bodyParser:false}};
+export default async function handler(req,res){if(!method(req,res,"POST"))return;if(!isAdmin(req)){res.status(401).json({error:"管理者ログインが必要です"});return}
+try{const bb=Busboy({headers:req.headers,limits:{files:1,fileSize:4*1024*1024}});let fileBuffer=null,fileType="video/mp4",tooLarge=false;const chunks=[];bb.on("file",(field,stream,info)=>{fileType=info.mimeType||fileType;stream.on("limit",()=>{tooLarge=true});stream.on("data",c=>chunks.push(c));stream.on("end",()=>{fileBuffer=Buffer.concat(chunks)})});bb.on("error",()=>{throw new Error("ファイルを読み取れません")});bb.on("finish",async()=>{try{if(tooLarge){res.status(413).json({error:"動画は4MB以下にしてください"});return}if(!fileBuffer||!fileBuffer.length||!fileType.startsWith("video/")){res.status(400).json({error:"動画ファイルを選択してください"});return}const ext=fileType.includes("webm")?"webm":fileType.includes("quicktime")?"mov":"mp4";await put("videos/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext,fileBuffer,{access:"private",contentType:fileType,addRandomSuffix:false});res.status(200).json({ok:true})}catch(e){res.status(500).json({error:"アップロードに失敗しました。Blob設定を確認してください。"})}});req.pipe(bb)}catch{res.status(400).json({error:"アップロードデータを読み取れません"})}}
