@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       .replace(/[\/\\]/g, "-")
       .replace(/[^A-Za-z0-9._-]+/g, "-")
       .slice(-100) || "video";
-    const key = \`videos/\${randomUUID()}-\${safeName}\`;
+    const key = "videos/" + randomUUID() + "-" + safeName;
     const command = new PutObjectCommand({
       Bucket: bucket,
       Key: key,
