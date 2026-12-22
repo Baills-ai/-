@@ -1,0 +1,2 @@
+import { get } from "@vercel/blob";
+export default async function handler(req,res){if(req.method!=="GET"){res.status(405).end();return}const name=req.query.name;if(typeof name!=="string"||!name.startsWith("videos/")){res.status(404).end();return}try{const file=await get(name,{access:"private"});if(!file||file.statusCode!==200){res.status(404).end();return}res.setHeader("Content-Type",file.blob.contentType||"video/mp4");res.setHeader("Cache-Control","private, max-age=60");file.stream.pipe(res)}catch{res.status(404).end()}}
