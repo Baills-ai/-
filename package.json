@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@vercel/blob": "^2.0.0",
-    "busboy": "^1.6.0"
+    "@vercel/blob": "^2.0.0"
   }
 }
