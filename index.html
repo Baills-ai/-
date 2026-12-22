@@ -35,7 +35,42 @@ $("cancelBtn").onclick=()=>{$("overlay").style.display="none";$("loginStatus").t
 $("submitLogin").onclick=async()=>{try{await api("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("password").value})});$("overlay").style.display="none";$("password").value="";$("loginStatus").textContent="";setAdmin(true)}catch(e){$("loginStatus").textContent=e.message}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("submitLogin").click()});
 $("logoutBtn").onclick=async()=>{await api("/api/logout",{method:"POST"});setAdmin(false)};
-$("uploadBtn").onclick=async()=>{const f=$("videoFile").files[0];if(!f){$("uploadStatus").textContent="先に動画を選んでください。";return}if(f.size>5*1024*1024*1024){$("uploadStatus").textContent="動画は5GB以下にしてください。";return}if((Number($("count").dataset.total)||0)>=50){$("uploadStatus").textContent="これ以上動画を追加できません。";return}const duration=await new Promise(resolve=>{const v=document.createElement("video");v.preload="metadata";v.onloadedmetadata=()=>{URL.revokeObjectURL(v.src);resolve(v.duration)};v.onerror=()=>{URL.revokeObjectURL(v.src);resolve(NaN)};v.src=URL.createObjectURL(f)});if(!Number.isFinite(duration)||duration>20*60){$("uploadStatus").textContent="動画は20分以内のものを選んでください。";return}$("uploadBtn").disabled=true;$("uploadStatus").textContent="アップロードの準備中…";try{const {upload}=await import("https://esm.sh/@vercel/blob@2.0.0/client");await upload("videos/"+Date.now()+"-"+f.name,f,{access:"public",handleUploadUrl:"/api/client-upload",multipart:f.size>100*1024*1024,onUploadProgress:({percentage})=>{$("uploadStatus").textContent="アップロード中… "+Math.round(percentage)+"%"}});$("videoFile").value="";$("uploadStatus").textContent="追加しました！";await load()}catch(e){$("uploadStatus").textContent=e.message||"アップロードに失敗しました"}finally{$("uploadBtn").disabled=false}};
+$("uploadBtn").onclick=async()=>{
+  const f=$("videoFile").files[0];
+  if(!f){$("uploadStatus").textContent="先に動画を選んでください。";return}
+  if(f.size>5*1024*1024*1024){$("uploadStatus").textContent="動画は5GB以下にしてください。";return}
+  if((Number($("count").dataset.total)||0)>=50){$("uploadStatus").textContent="これ以上動画を追加できません。";return}
+  const duration=await new Promise(resolve=>{
+    const v=document.createElement("video");v.preload="metadata";
+    v.onloadedmetadata=()=>{URL.revokeObjectURL(v.src);resolve(v.duration)};
+    v.onerror=()=>{URL.revokeObjectURL(v.src);resolve(NaN)};
+    v.src=URL.createObjectURL(f)
+  });
+  if(!Number.isFinite(duration)||duration>20*60){$("uploadStatus").textContent="動画は20分以内のものを選んでください。";return}
+  $("uploadBtn").disabled=true;$("uploadStatus").textContent="アップロードの準備中…";
+  try{
+    const ticket=await api("/api/upload-url",{
+      method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({fileName:f.name,contentType:f.type,size:f.size})
+    });
+    await new Promise((resolve,reject)=>{
+      const xhr=new XMLHttpRequest();
+      xhr.open("PUT",ticket.uploadUrl);
+      xhr.setRequestHeader("Content-Type",ticket.contentType);
+      xhr.upload.onprogress=e=>{
+        if(e.lengthComputable)$("uploadStatus").textContent="アップロード中… "+Math.round(e.loaded/e.total*100)+"%";
+      };
+      xhr.onload=()=>xhr.status>=200&&xhr.status<300?resolve():reject(new Error("動画の保存に失敗しました（"+xhr.status+"）"));
+      xhr.onerror=()=>reject(new Error("通信に失敗しました。もう一度お試しください。"));
+      xhr.onabort=()=>reject(new Error("アップロードを中止しました。"));
+      xhr.send(f);
+    });
+    $("videoFile").value="";$("uploadStatus").textContent="追加しました！";
+    await load();
+  }catch(e){$("uploadStatus").textContent=e.message||"アップロードに失敗しました"}
+  finally{$("uploadBtn").disabled=false}
+};
 async function removeVideo(name){if(!confirm("この動画を削除しますか？"))return;try{await api("/api/delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name})});await load()}catch(e){alert(e.message)}}
 (async()=>{try{const d=await api("/api/session");setAdmin(!!d.isAdmin)}catch{}await load()})();
 </script></body></html>
