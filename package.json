@@ -1,0 +1,10 @@
+{
+  "name": "hina-video-room",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0",
+    "busboy": "^1.6.0"
+  }
+}
