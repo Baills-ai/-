@@ -1,23 +1,42 @@
 # ひなの♡ — Video Gallery
 
-A small private video gallery with an admin-only upload and delete interface.
+A lightweight video gallery. Visitors can view the public gallery; only an authenticated administrator can request upload URLs or delete videos.
 
-## Required Vercel environment variables
+## Vercel environment variables
 
-- `ADMIN_PASSWORD`: long, unique admin password.
-- `SESSION_SECRET`: random secret, at least 32 bytes.
-- `BLOB_READ_WRITE_TOKEN`: token for a **private** Vercel Blob store.
+Keep every value in Vercel Project Settings → Environment Variables. Never commit credentials.
 
-Never commit secrets or tokens to this repository.
+- `ADMIN_PASSWORD`: unique administrator password.
+- `SESSION_SECRET`: random secret with at least 32 bytes.
+- `R2_ACCOUNT_ID`: Cloudflare account ID.
+- `R2_ACCESS_KEY_ID`: R2 S3 access key ID.
+- `R2_SECRET_ACCESS_KEY`: R2 S3 secret access key.
+- `R2_BUCKET_NAME`: bucket name.
+- `R2_PUBLIC_URL`: public base URL for the bucket, without a trailing slash.
 
-## Deploy
+Use an R2 API token scoped only to this bucket with Object Read & Write permissions. Do not use account-wide credentials.
 
-Import this repository into Vercel, connect a private Blob store to the project, set the environment variables, then deploy.
+## Cloudflare R2 setup
 
-## Current upload limit
+1. Create a bucket in Cloudflare R2.
+2. Create an R2 S3 API token scoped to that bucket with Object Read & Write.
+3. Enable public read access for the bucket and set its public development URL or a custom domain. Copy that base URL into `R2_PUBLIC_URL`.
+4. Configure bucket CORS:
+   - Allowed origins: `https://hina-video-room.vercel.app`, `https://hina-video-room-a-491e.vercel.app`, and the exact custom site origin if one is added.
+   - Allowed methods: `PUT`, `GET`, `HEAD`.
+   - Allowed headers: `Content-Type`.
+   - Expose headers: `ETag`.
+   - Max age: `3600` seconds.
+5. Add the six environment variables in Vercel for Production and Preview, then redeploy.
 
-Uploads are limited to 4 MB because this implementation receives files through a Vercel Function request. Larger video uploads need a direct-upload flow and should be added before using this for large videos.
+A public bucket makes every object in it publicly readable. Store only videos intended for public viewing. Never upload private or sensitive material.
+
+## Upload flow
+
+The browser asks the Vercel API for a short-lived presigned upload URL. The API checks the signed admin session before issuing it. The browser uploads directly to R2; the video bytes do not pass through a Vercel Function. Listing and deletion are handled server-side.
+
+The current UI allows videos up to 5 GB and 20 minutes, with a gallery limit of 50 items. A single S3-compatible PutObject upload is used, so the 5 GB cap is intentional.
 
 ## Access model
 
-Visitors can view the gallery. Upload and delete endpoints require a signed, HTTP-only admin session cookie. The Blob store must be private.
+Visitors can view the public gallery. Upload URL issuance and deletion require a signed, HTTP-only administrator session cookie. R2 credentials remain server-side in Vercel environment variables.
