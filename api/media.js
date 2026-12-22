@@ -12,7 +12,9 @@ export default async function handler(req, res) {
   }
   try {
     res.setHeader("Cache-Control", "public, max-age=300");
-    res.redirect(302, publicVideoUrl(name));
+    res.statusCode = 302;
+    res.setHeader("Location", publicVideoUrl(name));
+    res.end();
   } catch {
     res.status(503).json({ error: "動画保存先の設定が完了していません" });
   }
