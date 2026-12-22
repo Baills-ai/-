@@ -27,7 +27,7 @@ async function api(url,options={}){const r=await fetch(url,{credentials:"same-or
 function setAdmin(v){isAdmin=v;$("adminPanel").style.display=v?"block":"none";$("loginBtn").textContent=v?"管理者メニュー ✓":"管理者ログイン ↗";render()}
 async function load(){try{const d=await api("/api/videos");draw(d.videos||[])}catch(e){$("gallery").innerHTML='<div class="empty">動画を読み込めませんでした。時間をおいて再読み込みしてください。</div>';$("count").textContent="読み込みエラー"}}
 function draw(videos){$("count").textContent=videos.length+" / 50本";$("count").dataset.total=String(videos.length);if(!videos.length){$("gallery").innerHTML='<div class="empty">まだ動画はありません。<br>動画が追加されると、ここに表示されます。</div>';return}
-$("gallery").innerHTML=videos.map(v=>`<article class="card"><video controls playsinline preload="metadata" src="/api/media?name=${encodeURIComponent(v.pathname)}"></video>${isAdmin?`<div class="cardfoot"><button class="delete" data-delete="${escapeHtml(v.pathname)}">削除</button></div>`:""}</article>`).join("");
+$("gallery").innerHTML=videos.map(v=>`<article class="card"><video controls playsinline preload="metadata" src="${escapeHtml(v.url)}"></video>${isAdmin?`<div class="cardfoot"><button class="delete" data-delete="${escapeHtml(v.pathname)}">削除</button></div>`:""}</article>`).join("");
 document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>removeVideo(b.dataset.delete)))}
 function render(){load()}function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("loginBtn").onclick=()=>{if(isAdmin){$("adminPanel").scrollIntoView({behavior:"smooth"});return}$("overlay").style.display="grid";$("password").focus()};
