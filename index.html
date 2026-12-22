@@ -5,18 +5,17 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Video Room</title>
 <style>
-:root{color-scheme:dark;--bg:#10131b;--panel:#191e2a;--line:#2a3243;--muted:#9ba6ba;--accent:#a8c7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#26334c 0,transparent 55%),var(--bg);color:#f4f6fb;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;min-height:100vh}
-header{height:72px;border-bottom:1px solid #ffffff12;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px)}
-.brand{font-size:17px;font-weight:700;letter-spacing:.12em}.brand span{color:var(--accent)}
-button{border:1px solid var(--line);background:#222a39;color:#f4f6fb;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer}button.primary{background:var(--accent);color:#101725;border-color:transparent}button:disabled{opacity:.45;cursor:not-allowed}
-main{width:min(1100px,92vw);margin:54px auto 90px}.intro{margin-bottom:30px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:.22em;font-weight:700}.intro h1{font-size:clamp(28px,5vw,42px);margin:10px 0 8px;letter-spacing:-.04em}.intro p{color:var(--muted);margin:0;font-size:14px}
-.panel{background:linear-gradient(145deg,#1b2230,#151a25);border:1px solid var(--line);border-radius:18px;padding:20px;margin:0 0 28px}.panel h2{font-size:16px;margin:0 0 14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input[type=password],input[type=file]{max-width:100%;background:#101621;border:1px solid var(--line);border-radius:10px;color:#fff;padding:11px}input[type=file]{flex:1;min-width:210px}.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px}.section-head h2{font-size:17px;margin:0}.count{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}.video-card{overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:16px}.video-card video{display:block;width:100%;aspect-ratio:16/9;background:#080b11;object-fit:contain}.empty{border:1px dashed #3a455a;border-radius:16px;padding:48px 20px;text-align:center;color:var(--muted);grid-column:1/-1;font-size:14px}
-footer{text-align:center;color:#68758b;font-size:11px;padding:30px;border-top:1px solid #ffffff10}
-.hidden{display:none!important}
-@media(max-width:560px){header{height:62px}main{margin:36px auto 60px}.panel{padding:16px}.row>*{width:100%}}
+:root{color-scheme:light;--ink:#514653;--muted:#968a98;--pink:#f3a9c8;--pink-dark:#dc78a5;--line:#f1dce7;--panel:#fffafd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:radial-gradient(ellipse at 12% 4%,#ffe4ef 0,transparent 34%),radial-gradient(ellipse at 88% 16%,#eee7ff 0,transparent 32%),#fff8fb}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);border-bottom:1px solid #f2e5ec;background:#ffffffd9;backdrop-filter:blur(14px)}
+.brand{font-size:16px;font-weight:800;letter-spacing:.13em;color:#6a5668}.brand span{color:var(--pink-dark)}
+button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:999px;padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 12px #b67f9a12;transition:transform .18s,box-shadow .18s}button:hover{transform:translateY(-1px);box-shadow:0 6px 18px #b67f9a22}button.primary{background:linear-gradient(135deg,#f6b5d0,#e9b9e8);color:#573d53;border:0}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+main{width:min(1080px,92vw);margin:48px auto 84px}.intro{margin-bottom:28px;text-align:center}.eyebrow{color:#d17fa4;font-size:10px;letter-spacing:.24em;font-weight:800}.intro h1{font-size:clamp(30px,5vw,44px);margin:11px 0 8px;letter-spacing:-.04em;color:#624d61}.intro p{color:var(--muted);margin:0;font-size:14px}
+.panel{background:#ffffffdf;border:1px solid var(--line);border-radius:22px;padding:20px;margin:0 0 28px;box-shadow:0 12px 34px #bd8ca51a}.panel h2{font-size:16px;margin:0 0 14px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}input[type=password],input[type=file]{max-width:100%;background:#fffafd;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:11px}input[type=file]{flex:1;min-width:210px}.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:18px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 16px}.section-head h2{font-size:17px;margin:0;color:#6a5668}.count{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:18px}.video-card{overflow:hidden;background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px #bd8ca51a}.video-card video{display:block;width:100%;aspect-ratio:16/9;background:#f6eff4;object-fit:contain}.empty{border:1px dashed #e7cbd9;border-radius:20px;padding:48px 20px;text-align:center;color:var(--muted);grid-column:1/-1;font-size:14px;background:#ffffff9c}
+footer{text-align:center;color:#b09eae;font-size:11px;padding:28px;border-top:1px solid #f2e5ec}.hidden{display:none!important}
+@media(max-width:560px){header{height:62px}main{margin:34px auto 60px}.panel{padding:16px}.row>*{width:100%}}
 </style>
 </head>
 <body>
